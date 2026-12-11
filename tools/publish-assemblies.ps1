@@ -4,15 +4,21 @@
     re-vendor from, and writes a manifest naming the commit and every file's SHA-256.
 
 .DESCRIPTION
-    The drop folder under C:\Workspace\Assemblies is what consuming repositories re-vendor from, each on its own
-    leader's Build Order. This script is the one path into it, for Matt and for the coding agent alike, and the
-    coding agent runs it only when a Build Order says to publish; never as a side step of a merge.
+    The drop folder is what consuming repositories re-vendor from, each on its own leader's Build Order. This
+    script is the one path into it, for Matt and for the coding agent alike, and the coding agent runs it only
+    when a Build Order says to publish; never as a side step of a merge.
+
+    The drop folder is found from the workspace layout, not from a drive letter: a checkout at
+    <workspace>\code\<repository> publishes into <workspace>\libraries\<LibraryFolder>. On this machine that is
+    C:\Workspace\code\roadbed into C:\Workspace\libraries\roadbed. A checkout that does not sit in a folder named
+    "code" is refused unless -Destination names the folder outright.
 
     It refuses, with the reason named and exit code 1, unless all of these hold:
       1. the checkout is on the branch named by -Branch (main);
       2. the working tree is clean (no modified, staged, deleted or untracked files: an untracked .cs would compile);
       3. HEAD equals origin/<branch> after a fetch, so an unmerged or unpushed commit can never reach the drop folder;
-      4. dotnet is on the path.
+      4. dotnet is on the path;
+      5. the drop folder can be found (see above).
 
     It then builds in Release into a staging folder under %TEMP%, in one of two modes:
       - publish mode (-Projects): each project is cleaned and published into the staging folder, documentation
@@ -36,14 +42,15 @@
 .NOTES
     Windows PowerShell 5.1 compatible: no pipeline-chain operators, no ternary, no stderr redirection of native
     commands (a redirected stderr line becomes an ErrorRecord under -ErrorAction Stop even when the exit code is 0).
-    The same script, with different defaults, lives in each repository that publishes to C:\Workspace\Assemblies.
+    The same script body, with different defaults, lives in each repository that publishes a shared library.
 #>
 [CmdletBinding()]
 param(
     [string[]]$Projects = @(),
     [string]$Solution = "src\Roadbed .NET Solution.slnx",
     [string]$OutputProperty = "RoadbedAssembliesDir",
-    [string]$Destination = "C:\Workspace\Assemblies\Roadbed",
+    [string]$Destination = "",
+    [string]$LibraryFolder = "roadbed",
     [string]$Branch = "main",
     [string]$Include = "Roadbed.*",
     [string]$Repository = "mattonweb/Roadbed",
@@ -96,6 +103,16 @@ if (-not $publishMode -and -not $buildMode) {
 }
 if ($buildMode -and [string]::IsNullOrWhiteSpace($OutputProperty)) {
     Stop-Refused "build mode needs -OutputProperty, the MSBuild property the repository's targets copy to."
+}
+
+# The drop folder, by the workspace layout: <workspace>\code\<repository> publishes into
+# <workspace>\libraries\<LibraryFolder>. An explicit -Destination wins and skips the layout check.
+if ([string]::IsNullOrWhiteSpace($Destination)) {
+    $codeFolder = Split-Path -Parent $repoRoot
+    if ((Split-Path -Leaf $codeFolder) -ne "code") {
+        Stop-Refused "this checkout ($repoRoot) is not inside a folder named 'code', so the workspace's libraries folder cannot be found. Run from <workspace>\code\<repository>, or pass -Destination."
+    }
+    $Destination = Join-Path (Join-Path (Split-Path -Parent $codeFolder) "libraries") $LibraryFolder
 }
 
 $projectPaths = @()

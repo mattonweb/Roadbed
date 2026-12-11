@@ -2,15 +2,22 @@
 
 ## Recent changes (attended edits to this file — read, then carry on)
 
+- **2026-12-10 (attended session with Matt):** two folder paths changed, and no rule. (1) Every repository on this
+  machine moved from `C:\Source` to `C:\Workspace\code`, with lowercase folder names. This one is
+  `C:\Workspace\code\roadbed`, and `C:\Source` no longer exists. (2) The drop folder moved:
+  `tools/publish-assemblies.ps1` now publishes into `C:\Workspace\libraries\roadbed`, not
+  `C:\Workspace\Assemblies\Roadbed`. The script finds that folder from where the checkout sits
+  (`<workspace>\code\roadbed` publishes into `<workspace>\libraries\roadbed`) and refuses if the checkout is not in
+  a folder named `code`. The command you run is unchanged, and so is when you run it: only on a Build Order that
+  says to publish. A Build Order written before this date may still name the old folder; read it as the new one
+  and say so in the hand-back. The old folder holds the 1.2.0 files from 2026-11-10 until Matt removes it; nothing
+  publishes there now. The 2026-11-07 line about the publish script that sat here was removed: you have run on
+  that text since.
 - **2026-11-07, later (attended session with Matt):** the set now has a maintained version: `src/Directory.Build.props` holds
   `<Version>1.1.0</Version>` for every library with the source-revision suffix off, and `CHANGELOG.md`'s `Unreleased` is cut
   as 1.1.0. The new bullet "The version moves with the change" in the working agreement says when you move it. Nothing
   else changed.
-- **2026-11-07 (attended session with Matt):** `tools/publish-assemblies.ps1` now exists and is the one path into the
-  drop folder `C:\Workspace\Assemblies\Roadbed`. You run it only when a Build Order says to publish, after Matt has merged;
-  it refuses unless you are on a clean `main` equal to `origin/main`. Run it as `powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish-assemblies.ps1`
-  (the machine's policy is Restricted; the flag is per process and changes no setting); `.claude/settings.json` allows
-  exactly that command. The merge sentence below and the scope list (`tools` scope) say the rest. Nothing else changed.
+
 - **2026-10-21 (attended session with Matt):** your Build Orders now live on `main` of the private repository
   `agent-technology-build-plans`; the hub message is the notice naming the order's path and commit, and you read the
   order through the contents API as your own app (the author loop, skill 1.0.5, section 0). Your pull request names
@@ -67,7 +74,7 @@ This section adds only what is specific to this repository.
   machine. Run `gh` from the Bash tool; from PowerShell it is the bare CLI and will ask you to log in, which means
   "use Bash", not "log in". If `git push` or `gh` under Bash asks you to authenticate, the wiring is broken: stop,
   report the exact command and message, and do not try to log in.
-- **What a merge changes downstream:** every product vendors these libraries as DLLs; a merged change changes nothing for them until the libraries are published into the drop folder `C:\Workspace\Assemblies\Roadbed` and each consumer re-vendors from it on its own leader's order. `tools/publish-assemblies.ps1` is the one path into that folder (`publish-assemblies.cmd` at the root only wraps it), run as `powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish-assemblies.ps1` from the repository root. **You run it only when a Build Order says to publish**, never as a side step of a merge or because a merge landed; it refuses unless the checkout is a clean `main` equal to `origin/main`, cleans and builds the solution in Release with `RoadbedAssembliesDir` pointed at a staging folder (the targets in `src/Directory.Build.targets` copy each library's own DLL, PDB and XML), mirrors the `Roadbed.*` output into the drop folder, and writes `publish-manifest.json` (commit, each file's size, SHA-256 and version). Quote the manifest's commit and the SHA-256 of each library the order named in the hand-back, so the consumer's order can name what to vendor.
+- **What a merge changes downstream:** every product vendors these libraries as DLLs; a merged change changes nothing for them until the libraries are published into the drop folder `C:\Workspace\libraries\roadbed` and each consumer re-vendors from it on its own leader's order. `tools/publish-assemblies.ps1` is the one path into that folder (`publish-assemblies.cmd` at the root only wraps it), run as `powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish-assemblies.ps1` from the repository root. **You run it only when a Build Order says to publish**, never as a side step of a merge or because a merge landed; it refuses unless the checkout is a clean `main` equal to `origin/main`, cleans and builds the solution in Release with `RoadbedAssembliesDir` pointed at a staging folder (the targets in `src/Directory.Build.targets` copy each library's own DLL, PDB and XML), mirrors the `Roadbed.*` output into the drop folder, and writes `publish-manifest.json` (commit, each file's size, SHA-256 and version). Quote the manifest's commit and the SHA-256 of each library the order named in the hand-back, so the consumer's order can name what to vendor.
 - **`main`:** `main` is protected on GitHub and takes pull requests only.
 - **The version moves with the change.** The set's version is `<Version>` in `src/Directory.Build.props`, shared by every library, with the source-revision suffix off. A pull request that changes any library's contract or behavior moves it in the same commit (a fix moves the patch, an addition the minor, a breaking change the major) and cuts the `Unreleased` section of `CHANGELOG.md` under the new number; a pull request that leaves every library's behavior alone leaves it alone. The hand-back names the version. This is how a consumer tells whether the set it vendors has changed, so a library change without a version move is incomplete.
 - **Matt is the reviewer and the only one who merges.** Until the pipeline's review agents exist, he stands in for
@@ -87,11 +94,11 @@ Read-only git (`status`, `diff`, `log`, `show`, `branch`) is always fine.
 
 | Skill | Home | What it governs |
 |---|---|---|
-| `code-csharp-standards` | `C:\Source\Signalbox\skills\` | House C# rules: file layout, type taxonomy, method shape, the 500-line ceiling, allowed language features (C# 14). Its enforceable half is `src/.editorconfig` plus the analyzers |
-| `code-csharp-mstest` | `C:\Source\Signalbox\skills\` | How tests are written |
-| `code-roadbed-csharp` | `C:\Source\Roadbed\skills\` | Code that consumes the vendored `Roadbed.*` libraries |
-| `devops-git-conventions` | `C:\Source\Signalbox\skills\` | Git: trunk-based `feature/` and `hotfix/` branches, Conventional Commits with the 72-character subject and the verification line in every body, pull requests, merge commits, SortVer tags. Binds every commit here, whoever makes it, and every commit message a hand-back proposes. It carries no scope list; this repo's is below |
-| `code-software-standards` | `C:\Source\Signalbox\skills\` | The language-neutral half of the house code standards, read before the language skill: the data-versus-behavior shape test, SOLID as review checks, behavior-class and data-type rules, method shape, error boundaries, the 500-line ceiling, ambient state as a dependency. A language skill refines it and never relaxes it |
+| `code-csharp-standards` | `C:\Workspace\code\signalbox\skills\` | House C# rules: file layout, type taxonomy, method shape, the 500-line ceiling, allowed language features (C# 14). Its enforceable half is `src/.editorconfig` plus the analyzers |
+| `code-csharp-mstest` | `C:\Workspace\code\signalbox\skills\` | How tests are written |
+| `code-roadbed-csharp` | `C:\Workspace\code\roadbed\skills\` | Code that consumes the vendored `Roadbed.*` libraries |
+| `devops-git-conventions` | `C:\Workspace\code\signalbox\skills\` | Git: trunk-based `feature/` and `hotfix/` branches, Conventional Commits with the 72-character subject and the verification line in every body, pull requests, merge commits, SortVer tags. Binds every commit here, whoever makes it, and every commit message a hand-back proposes. It carries no scope list; this repo's is below |
+| `code-software-standards` | `C:\Workspace\code\signalbox\skills\` | The language-neutral half of the house code standards, read before the language skill: the data-versus-behavior shape test, SOLID as review checks, behavior-class and data-type rules, method shape, error boundaries, the 500-line ceiling, ambient state as a dependency. A language skill refines it and never relaxes it |
 
 ⛔ **Matt owns every skill. Never edit a file under `.claude/skills/`**, however wrong it looks; report the
 defect in your hand-back. Each skill there is a Windows junction to its home repo, never a copy, and gitignored

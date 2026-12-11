@@ -3,7 +3,7 @@ setlocal
 
 rem ===========================================================================
 rem  Thin wrapper: the publish itself is tools\publish-assemblies.ps1, the one
-rem  path into C:\Workspace\Assemblies\Roadbed. It refuses unless the checkout
+rem  path into C:\Workspace\libraries\roadbed. It refuses unless the checkout
 rem  is a clean main equal to origin/main, builds the solution in Release with
 rem  RoadbedAssembliesDir pointed at a staging folder, mirrors the Roadbed.*
 rem  output into the drop folder and writes publish-manifest.json there.
