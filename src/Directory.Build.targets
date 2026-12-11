@@ -13,7 +13,7 @@
     Roadbed.*.dll copies of its references that also land in its bin folder.
 
     Run it with tools\publish-assemblies.ps1 (publish-assemblies.cmd at the repository root wraps it), or directly:
-      dotnet build "src/Roadbed .NET Solution.slnx" -c Release -p:RoadbedAssembliesDir=C:\Workspace\Assemblies\Roadbed
+      dotnet build "src/Roadbed .NET Solution.slnx" -c Release -p:RoadbedAssembliesDir=C:\Workspace\libraries\roadbed
   -->
   <Target Name="CopyToRoadbedAssembliesDir"
           AfterTargets="Build"
