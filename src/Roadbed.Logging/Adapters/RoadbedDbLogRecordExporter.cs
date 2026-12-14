@@ -31,6 +31,12 @@ internal sealed class RoadbedDbLogRecordExporter : BaseExporter<LogRecord>
     #region Private Fields
 
     /// <summary>
+    /// The most characters stored in the <c>exception</c> column. The column is a MySQL
+    /// <c>TEXT</c> (65,535 bytes), and 16,000 four-byte UTF-8 characters fit it.
+    /// </summary>
+    internal const int MaxExceptionChars = 16000;
+
+    /// <summary>
     /// Scope-state key under which <see cref="LoggingActivityService.BeginAsync"/> publishes the activity identifier.
     /// </summary>
     private const string ActivityIdScopeKey = "activity_id";
@@ -114,6 +120,43 @@ internal sealed class RoadbedDbLogRecordExporter : BaseExporter<LogRecord>
     #region Internal Methods
 
     /// <summary>
+    /// Formats an exception for the <c>exception</c> column: its full
+    /// <see cref="Exception.ToString"/> text (type, message, inner exceptions and stack),
+    /// capped at <see cref="MaxExceptionChars"/> characters with a truncation marker.
+    /// </summary>
+    /// <param name="exception">The exception to format, or <see langword="null"/>.</param>
+    /// <returns>The text to store, or <see langword="null"/> when there is no exception.</returns>
+    internal static string? FormatException(Exception? exception)
+    {
+        if (exception is null)
+        {
+            return null;
+        }
+
+        string text = exception.ToString();
+        if (text.Length <= MaxExceptionChars)
+        {
+            return text;
+        }
+
+        int kept = MaxExceptionChars;
+        int previous;
+        do
+        {
+            previous = kept;
+            kept = MaxExceptionChars - BuildTruncationMarker(previous, text.Length).Length;
+        }
+        while (kept != previous);
+
+        if (char.IsHighSurrogate(text[kept - 1]))
+        {
+            kept--;
+        }
+
+        return text.Substring(0, kept) + BuildTruncationMarker(kept, text.Length);
+    }
+
+    /// <summary>
     /// Maps a single <see cref="LogRecord"/> to a <see cref="LoggingLogEntry"/>.
     /// </summary>
     /// <param name="record">The source log record.</param>
@@ -159,7 +202,7 @@ internal sealed class RoadbedDbLogRecordExporter : BaseExporter<LogRecord>
             PropertiesJson = namedArgs is null
                 ? null
                 : JsonSerializer.Serialize(namedArgs, RoadbedJson.Options),
-            Exception = record.Exception?.Message,
+            Exception = FormatException(record.Exception),
             ExceptionType = record.Exception?.GetType().FullName ?? record.Exception?.GetType().Name,
             ActivityId = activityId,
             TraceId = record.TraceId == default ? null : record.TraceId.ToHexString(),
@@ -206,6 +249,11 @@ internal sealed class RoadbedDbLogRecordExporter : BaseExporter<LogRecord>
     #endregion Internal Methods
 
     #region Private Methods
+
+    private static string BuildTruncationMarker(int kept, int total)
+    {
+        return $"\n[truncated by Roadbed.Logging: kept {kept} of {total} characters]";
+    }
 
     /// <summary>
     /// Walks the log record's scope chain to find the activity identifier

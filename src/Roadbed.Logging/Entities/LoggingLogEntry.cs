@@ -98,7 +98,7 @@ public sealed class LoggingLogEntry
     public string? PropertiesJson { get; set; }
 
     /// <summary>
-    /// Gets or sets the captured exception message, when an exception was attached.
+    /// Gets or sets the exception's full text (<c>ToString()</c>: type, message, inner exceptions and stack), capped at 16,000 characters with a truncation marker, when an exception was attached.
     /// </summary>
     [Column("exception")]
     public string? Exception { get; set; }

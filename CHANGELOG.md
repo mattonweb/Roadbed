@@ -4,6 +4,14 @@
 
 Nothing yet.
 
+## 1.2.1 (2026-12-14)
+
+### Fixed
+
+- Roadbed.Logging now stores the exception's full text (`ToString()`: type, message, inner
+  exceptions and stack) in the `exception` column instead of the message alone, capped at 16,000
+  characters with a truncation marker so it fits the `TEXT` column. No schema change.
+
 ## 1.2.0 (2026-11-10)
 
 ### Added
