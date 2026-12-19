@@ -9,13 +9,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Dapper" Version="2.1.89" />
+    <PackageReference Include="Dapper" Version="2.1.100" />
     <!--
       Pinned to override MySqlConnector 2.5.0's transitive reference to
       Microsoft.Extensions.Logging.Abstractions 8.0.0, which otherwise triggers
       MSB3277 version conflicts with the rest of the repo (all on 10.x).
     -->
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.13" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
     <PackageReference Include="MySqlConnector" Version="2.6.2" />
   </ItemGroup>
 

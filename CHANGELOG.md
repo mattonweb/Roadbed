@@ -4,6 +4,25 @@
 
 Nothing yet.
 
+## 1.2.2 (2026-12-19)
+
+### Changed
+
+- Dapper 2.1.89 to 2.1.100 (Roadbed.Data.Dapper, Roadbed.Data.MySql, Roadbed.Data.Postgresql, Roadbed.Data.Sqlite).
+- OpenTelemetry and OpenTelemetry.Extensions.Hosting 1.20.0 to 1.22.0 (Roadbed.Logging).
+- Microsoft.Extensions.* (Configuration, DependencyInjection, Logging, Logging.Abstractions, Hosting.Abstractions, Http),
+  Microsoft.Data.Sqlite and System.Security.Cryptography.Xml 10.0.13 to 10.0.16.
+- Npgsql 10.0.3 to 10.0.4 (Roadbed.Data.Postgresql).
+- Microsoft.VisualStudio.Threading.Analyzers 18.12.1 to 18.13.4 (Roadbed.Net, build-time only).
+- Test projects only: MSTest 4.5.1 to 4.5.3, Microsoft.Extensions.Logging.Configuration and .Console 10.0.13 to
+  10.0.16, Microsoft.Extensions.Diagnostics.Testing and Microsoft.Extensions.TimeProvider.Testing 10.11.0 to 10.11.1.
+
+No library's contract or behavior changes. Consumers that vendor the Roadbed DLLs declare Roadbed's runtime
+dependencies themselves and must now reference at least: Dapper 2.1.100, OpenTelemetry and
+OpenTelemetry.Extensions.Hosting 1.22.0, Microsoft.Extensions.* 10.0.16, Microsoft.Data.Sqlite 10.0.16,
+System.Security.Cryptography.Xml 10.0.16 and Npgsql 10.0.4, for the libraries they use. Quartz, MySqlConnector and
+CsvHelper stay at 3.22.6, 2.6.2 and 33.1.0.
+
 ## 1.2.1 (2026-12-14)
 
 ### Fixed
