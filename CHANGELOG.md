@@ -4,7 +4,28 @@
 
 Nothing yet.
 
+## 1.2.3 (2026-12-26)
+
+### Fixed
+
+- Roadbed.Logging 1.2.2 referenced System.Diagnostics.DiagnosticSource 11.0.0.0 through OpenTelemetry 1.22.0, which
+  net10.0 applications cannot load. OpenTelemetry and OpenTelemetry.Extensions.Hosting are back at 1.20.1, the highest
+  stable release that brings no .NET 11 assembly onto net10.0.
+
+### Added
+
+- A unit test that fails when any Roadbed library references a `System.*` or `Microsoft.*` assembly above major
+  version 10, and when the set of built libraries differs from the listed 20.
+
+Consumers that vendor the Roadbed DLLs declare Roadbed's runtime dependencies themselves and must reference at least:
+Dapper 2.1.100, OpenTelemetry and OpenTelemetry.Extensions.Hosting 1.20.1, Microsoft.Extensions.* 10.0.16,
+Microsoft.Data.Sqlite 10.0.16, System.Security.Cryptography.Xml 10.0.16 and Npgsql 10.0.4, for the libraries they use.
+Quartz, MySqlConnector and CsvHelper stay at 3.22.6, 2.6.2 and 33.1.0. On net10.0, do not take OpenTelemetry 1.21.0 or
+later: it brings the .NET 11 DiagnosticSource package with it.
+
 ## 1.2.2 (2026-12-19)
+
+Do not consume; see 1.2.3.
 
 ### Changed
 

@@ -27,8 +27,9 @@
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
-    <PackageReference Include="OpenTelemetry" Version="1.22.0" />
-    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />
+    <!-- Held at 1.20.1, below 1.22.0: 1.21.0 and later bring .NET 11's DiagnosticSource onto net10.0; revisit when the fleet moves to .NET 12. -->
+    <PackageReference Include="OpenTelemetry" Version="1.20.1" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.20.1" />
   </ItemGroup>
 
   <ItemGroup>
